@@ -516,7 +516,7 @@ const STORAGE="knicks_coach_seasons_v1";
 const BACKUP_APP="Knicks Coach Multi-Season";
 const WINTER_ROSTER=[
 "Zane Chavez","Jonah Jang","Vivaan Nath","Niam Banker","Justin Levine",
-"Sidarth Alloju","Nhonebong Sone","Ari Stevens","Zayaan #7"
+"Sidarth Alloju","Nhonebong Sone","Ari Stevens","Zayaan Bhatia"
 ];
 const WINTER_SCHEDULE=[
 ["Sat 12/5/2026","4 PM","One J Blue","HOME","Court 05"],
@@ -655,12 +655,12 @@ return true
 
 function addWinterZayaan(library){
 const winter=library.seasons.find(item=>item.id==="winter-2026-27");
-if(!winter||winter.zayaanRosterApplied===true)return false;
+if(!winter||winter.zayaanFullNameApplied===true)return false;
 const player=winter.roster.find(player=>player.name==="Zayaan");
 if(player){
-if(!/#7\b/.test(player.full))player.full=player.full.replace(/\s*#\d+\s*$/,"").trim()+" #7"
+player.full="Zayaan Bhatia"
 }else{
-winter.roster.push({full:"Zayaan #7",name:"Zayaan"});
+winter.roster.push({full:"Zayaan Bhatia",name:"Zayaan"});
 for(const game of [...winter.history,...Object.values(winter.games)]){
 game.pts.Zayaan=0;
 game.played.Zayaan=[0,0];
@@ -668,6 +668,7 @@ if(game.status)game.status.Zayaan=game.g<2?"absent":"off"
 }
 }
 winter.zayaanRosterApplied=true;
+winter.zayaanFullNameApplied=true;
 return true
 }
 
