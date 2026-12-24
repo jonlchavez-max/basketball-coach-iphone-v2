@@ -516,7 +516,7 @@ const STORAGE="knicks_coach_seasons_v1";
 const BACKUP_APP="Knicks Coach Multi-Season";
 const WINTER_ROSTER=[
 "Zane Chavez","Jonah Jang","Vivaan Nath","Niam Banker","Justin Levine",
-"Sidarth Alloju","Nhonebong Sone","Ari Stevens"
+"Sidarth Alloju","Nhonebong Sone","Ari Stevens","Zayaan #7"
 ];
 const WINTER_SCHEDULE=[
 ["Sat 12/5/2026","4 PM","One J Blue","HOME","Court 05"],
@@ -653,13 +653,34 @@ winter.courtDefaultsApplied=true;
 return true
 }
 
+function addWinterZayaan(library){
+const winter=library.seasons.find(item=>item.id==="winter-2026-27");
+if(!winter||winter.zayaanRosterApplied===true)return false;
+const player=winter.roster.find(player=>player.name==="Zayaan");
+if(player){
+if(!/#7\b/.test(player.full))player.full=player.full.replace(/\s*#\d+\s*$/,"").trim()+" #7"
+}else{
+winter.roster.push({full:"Zayaan #7",name:"Zayaan"});
+for(const game of [...winter.history,...Object.values(winter.games)]){
+game.pts.Zayaan=0;
+game.played.Zayaan=[0,0];
+if(game.status)game.status.Zayaan=game.g<2?"absent":"off"
+}
+}
+winter.zayaanRosterApplied=true;
+return true
+}
+
 let storedSnapshot;
 function loadSeasons(){
 const existing=localStorage.getItem(STORAGE);
 storedSnapshot=existing;
 if(existing!==null){
 const saved=validateStore(JSON.parse(existing));
-if(addWinterCourtDefaults(saved)){
+const courtsChanged=addWinterCourtDefaults(saved);
+const rosterChanged=addWinterZayaan(saved);
+if(courtsChanged||rosterChanged){
+validateStore(saved);
 const serialized=JSON.stringify(saved);
 localStorage.setItem(STORAGE,serialized);
 storedSnapshot=serialized
@@ -672,6 +693,7 @@ JSON.parse(localStorage.getItem(LEGACY_LIVE)));
 const winter=newSeason("winter-2026-27","Winter 2026–27",WINTER_ROSTER,WINTER_SCHEDULE.map(game=>[...game]));
 const initial={version:1,active:winter.id,seasons:[fall,winter]};
 addWinterCourtDefaults(initial);
+addWinterZayaan(initial);
 const serialized=JSON.stringify(initial);
 localStorage.setItem(STORAGE,serialized);
 storedSnapshot=serialized;
@@ -1402,6 +1424,7 @@ if(data.live!=null)existing.current=item.current
 if(multi)next.active=incoming.active;
 validateStore(next);
 addWinterCourtDefaults(next);
+addWinterZayaan(next);
 if(commitLibrary(next))showHistory(multi?next.active:fall.id)
 }catch(error){
 console.error(error);
